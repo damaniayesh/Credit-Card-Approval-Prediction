@@ -301,14 +301,3 @@ To run the notebook interactively, install JupyterLab (`python -m pip install ju
 | screenshots/ | Actual local browser screenshots |
 | requirements.txt | Pinned runtime dependencies |
 | README.md | Project documentation |
-
-## Verification
-
-- Original data counts and eligibility rules verified against both CSV files.
-- Seven original research and six forecasting notebook code cells executed sequentially and outputs saved.
-- Ten automated tests passed, including group overlap, chronology, independent report reproduction and prediction validation.
-- Local HTTP endpoints verified with valid and invalid synthetic profiles.
-- All six dashboard views tested in Chromium, including both synthetic simulations, invalid input rejection, reset and mobile viewport; no JavaScript errors detected.
-- Screenshots captured from the running local application, not generated design previews.
-
-No live deployment has been made.
