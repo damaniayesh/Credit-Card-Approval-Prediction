@@ -220,16 +220,15 @@ Activate the virtual environment:
 source .venv/bin/activate
 ```
 
-Install dependencies and regenerate the artifacts:
+Use Python 3.12. Install dependencies and run the existing artifacts:
 
 ```bash
 python -m pip install -r requirements.txt
-python -m creditrisk.train
 python -m unittest discover -s tests -v
 python app.py
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The provided artifacts can also be used directly with the pinned package versions without retraining. Only load the trusted artifact included in this repository.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The provided artifacts can be used directly with the pinned package versions without retraining. XGBoost trees are stored in its portable UBJSON format inside the Joblib bundle to avoid platform-specific memory snapshots. To regenerate the artifacts, run `python -m creditrisk.train`. Only load the trusted artifact included in this repository.
 
 To run the notebook interactively, install JupyterLab (`python -m pip install jupyterlab`) and open `CreditRiskResearch.ipynb` from the repository root.
 
@@ -243,6 +242,7 @@ To run the notebook interactively, install JupyterLab (`python -m pip install ju
 | credit_record.csv | Original monthly credit history dataset |
 | creditrisk/data.py | Data preparation, target construction and grouping |
 | creditrisk/train.py | Grouped model training, calibration and evaluation |
+| creditrisk/model_io.py | Portable serialization of the trained XGBoost model |
 | app.py | Local-only inference and report HTTP server |
 | static/ | Custom dashboard interface |
 | artifacts/evaluation.json | Actual generated evaluation and input schema |

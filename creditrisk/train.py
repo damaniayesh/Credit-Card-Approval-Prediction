@@ -3,7 +3,6 @@ import json, time, platform
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import joblib
 import sklearn
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -19,6 +18,7 @@ from sklearn.metrics import (average_precision_score, roc_auc_score, precision_s
 from sklearn.calibration import calibration_curve
 from sklearn.inspection import permutation_importance
 from .data import load_data, FEATURES, NUM, CAT, SEED
+from .model_io import save_bundle
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"artifacts"
@@ -127,7 +127,7 @@ def main():
       fairness=audit_groups(data.iloc[test],probs,threshold),schema=schema,
       curves={"pr":sparse_curve(prr,prp),"roc":sparse_curve(fpr,tpr),"calibration":sparse_curve(predicted,actual)},
       versions={"python":platform.python_version(),"sklearn":sklearn.__version__,"pandas":pd.__version__,"numpy":np.__version__},seed=SEED)
-    joblib.dump({"model":model,"calibrator":calibrator,"threshold":threshold,"schema":schema},OUT/"model.joblib",compress=3)
+    save_bundle({"model":model,"calibrator":calibrator,"threshold":threshold,"schema":schema},OUT/"model.joblib")
     (OUT/"evaluation.json").write_text(json.dumps(report,indent=2,allow_nan=False),encoding="utf-8")
     print("TEST",champion,results,"threshold",threshold,flush=True)
 
