@@ -1,12 +1,28 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Credit Ledger — Credit Risk Research</title><link rel="stylesheet" href="/style.css"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Credit Risk | Research Lab</title><link rel="stylesheet" href="/style.css"></head>
 <body>
 <header>
-  <div class="masthead"><button class="brand" data-go="overview" aria-label="Credit Ledger home"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="3" fill="#183d37"/><path d="M12 11H31M12 22H31M12 33H31" stroke="#f8f6ef" stroke-width="2"/><path d="M18 8V36M25 8V36" stroke="#a1bbae" stroke-width="1.4"/><rect x="24" y="21" width="8" height="3" fill="#dcad67"/></svg><span>Credit Ledger<small>Applied credit risk research</small></span></button><span class="local"><i></i> LOCAL RESEARCH <span class="edition">/ 02</span></span></div>
-  <nav aria-label="Research sections"><button class="active" data-page="overview"><span>01</span> Overview</button><button data-page="forecast"><span>02</span> Forecast study</button><button data-page="assessment"><span>03</span> Applicant lab</button><button data-page="performance"><span>04</span> Evaluation</button><button data-page="explainability"><span>05</span> Explainability</button><button data-page="fairness"><span>06</span> Fairness</button></nav>
+  <button class="brand" data-go="overview" aria-label="Credit Risk Research Lab home">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="5" y="13" width="54" height="38" rx="7" fill="none" stroke="#12376b" stroke-width="5"/>
+      <path d="M7 24H57" stroke="#2461d9" stroke-width="5"/>
+      <rect x="14" y="34" width="13" height="8" rx="2" fill="#12376b"/>
+      <path d="M37 38H49" stroke="#2461d9" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <span class="wordmark">credit<span>risk.</span><small>Research lab</small></span>
+  </button>
+  <nav aria-label="Research sections">
+    <button class="active" data-page="overview">Overview</button>
+    <button data-page="forecast">Forecast</button>
+    <button data-page="assessment">Profile lab</button>
+    <button data-page="performance">Performance</button>
+    <button data-page="explainability">Explainability</button>
+    <button data-page="fairness">Fairness</button>
+  </nav>
+  <div class="local"><i></i> LOCAL RESEARCH</div>
 </header>
 <main><div id="loading">Loading validated results…</div><div id="content" hidden>
 <section id="overview" class="page">
-<div class="hero"><div><p class="eyebrow">Research brief / 02</p><h1>Credit risk through<br>the lens of evidence.</h1><p class="lead">Two complementary studies explore the limits of applicant information and whether earlier repayment behavior can predict subsequent delinquency.</p><button class="primary" data-go="forecast">Explore the forecast study <span aria-hidden="true">&gt;</span></button></div>
+<div class="hero"><div><p class="eyebrow">01 / Credit portfolio intelligence</p><h1>Credit risk,<br>with evidence.</h1><p class="lead">Two complementary studies explore the limits of applicant information and whether earlier repayment behavior can predict subsequent delinquency.</p><button class="primary" data-go="forecast">Explore the forecast study <span aria-hidden="true">&gt;</span></button></div>
 <div class="hero-study"><div class="section-title"><span class="eyebrow">Study 02 / Holdout</span><span class="tag">Repayment history</span></div><div class="hero-kpi"><b id="hero-auc">—</b><span>ROC-AUC<br>Later period, unseen groups</span></div><div class="timeline"><div class="past"><span>01</span><b>6 months</b><small>Observed history</small></div><div class="cutoff"><span>Cutoff</span><i></i></div><div class="future"><span>02</span><b>6 months</b><small>Prediction window</small></div></div><p class="muted">The model only receives earlier monthly statuses. Outcomes are measured separately.</p></div></div>
 <div id="forecast-summary" class="metrics summary-metrics"></div>
 <div class="section-title"><div><p class="eyebrow">Study 01 / Independent holdout</p><h2>Applicant-only classification</h2></div><span id="champion" class="pill"></span></div><div id="metrics" class="metrics"></div><div id="performance-caveat" class="notice" style="margin:0 0 18px">Applicant-only features performed close to chance. Both studies are educational research and may not be used to make lending decisions.</div><div class="two"><article><div class="section-title"><h2>Model comparison</h2><button class="link" data-go="performance">Full evaluation &gt;</button></div><div id="comparison"></div><p class="muted">Champion selected by grouped cross-validation average precision; test scores are reported after selection.</p></article><article><div class="section-title"><h2>Data audit</h2><span class="pill">Real records</span></div><div id="dataset"></div><p class="muted">Positive class: at least one observed month with 30+ days past due. No approval decisions are present.</p></article></div></section>
@@ -23,4 +39,4 @@
 <section id="performance" class="page" hidden><p class="eyebrow">04 / Applicant-only evaluation</p><h1 class="heading">Model performance</h1><p class="lead dark">Train, calibration and threshold selection precede the untouched group-separated test evaluation.</p><div id="split" class="metrics"></div><div class="two"><article><h2>Precision–recall curve</h2><div id="pr" class="chart"></div></article><article><h2>ROC curve</h2><div id="roc" class="chart"></div></article><article><h2>Calibration curve</h2><div id="calibration" class="chart"></div><p id="brier" class="muted"></p></article><article><h2>Confusion matrix</h2><div id="cm" class="matrix"></div><p id="threshold" class="muted"></p></article></div></section>
 <section id="explainability" class="page" hidden><p class="eyebrow">05 / Model inspection</p><h1 class="heading">Explainability</h1><p class="lead dark">Global permutation importance measures the test average-precision change when one input is shuffled. Negative scores can arise from noise or correlated features.</p><article><h2>Global feature importance</h2><div id="importance"></div></article></section>
 <section id="fairness" class="page" hidden><p class="eyebrow">06 / Subgroup audit</p><h1 class="heading">Fairness audit</h1><p class="lead dark">Gender and age band are used only for retrospective auditing, never for scoring. Group differences are descriptive, not proof of fairness or discrimination.</p><article><h2>Held-out subgroup outcomes</h2><div id="fairtable"></div><p class="notice">Small groups are flagged when fewer than 30 positives or negatives are observed. Proxy variables, selection bias and missing application dates limit interpretation.</p></article></section>
-</div></main><footer><span>Credit Ledger / Reproducible applied ML</span><span>Educational use only · No real credit decisions</span></footer><script src="/app.js"></script></body></html>
+</div></main><footer><span>creditrisk. / Reproducible applied ML</span><span>Educational use only · No real credit decisions</span></footer><script src="/app.js"></script></body></html>

@@ -187,7 +187,7 @@ The audit shows substantial differences in subgroup error rates even though gend
 
 ### 8. Local Research Dashboard
 
-Developed Credit Ledger, a custom financial research interface with an overview, repayment forecast study, synthetic applicant lab, performance charts, explanation view and fairness audit. The application loads saved model and evaluation artifacts and runs only on a local loopback address.
+Developed creditrisk., a custom blue financial research interface with a geometric credit-card logo and text-only navigation, an overview, repayment forecast study, synthetic applicant lab, performance charts, explanation view and fairness audit. The application loads saved model and evaluation artifacts and runs only on a local loopback address.
 
 The following screenshot shows a synthetic profile analyzed by the actual trained model. The example score is a historical-label proxy, not an individual eligibility determination.
 
