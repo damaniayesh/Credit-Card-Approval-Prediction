@@ -2,9 +2,9 @@
 
 Banks receive a large number of credit card applications. Manually analyzing application information can be time-consuming, which makes machine learning an interesting area of research for credit risk.
 
-This project revisits the original Credit Card Approval Prediction notebook to develop an **explainable historical credit-risk classification system**. The upgraded implementation uses grouped validation, class imbalance handling, model comparison, probability calibration, threshold analysis, feature importance and a local research dashboard.
+This project revisits the original Credit Card Approval Prediction notebook to develop an **explainable historical credit-risk classification system**. The upgraded implementation uses grouped validation, class imbalance handling, model comparison, probability calibration, threshold analysis, feature importance and a local research dashboard. A second study evaluates forecasting from earlier monthly repayment history using a later, group-separated holdout.
 
-The dataset does not contain actual approval decisions or application dates. The model therefore studies an observed historical delinquency proxy rather than acceptance, rejection or future default. It is an educational research project and must not be used to make lending decisions.
+The dataset does not contain actual approval decisions or application dates. The two studies examine observed historical delinquency and subsequent recorded delinquency within retrospective monthly history. It is an educational research project and must not be used to make lending decisions.
 
 ![Credit Risk Research Dashboard](screenshots/overview.png)
 
@@ -156,6 +156,7 @@ Fitted a sigmoid calibrator on out-of-fold training predictions, using the log-o
 | Test recall | 66.28% |
 | Test F1 | 0.2097 |
 | Test accuracy | 35.33% |
+| Balanced accuracy | 48.50% |
 | Raw test Brier score | 0.2422 |
 | Calibrated test Brier score | 0.1127 |
 
@@ -186,11 +187,55 @@ The audit shows substantial differences in subgroup error rates even though gend
 
 ### 8. Local Research Dashboard
 
-Developed a custom credit-themed interface with a model overview, synthetic profile lab, performance charts, explanation view and fairness audit. The application loads saved model and evaluation artifacts and runs only on a local loopback address.
+Developed Credit Ledger, a custom financial research interface with an overview, repayment forecast study, synthetic applicant lab, performance charts, explanation view and fairness audit. The application loads saved model and evaluation artifacts and runs only on a local loopback address.
 
 The following screenshot shows a synthetic profile analyzed by the actual trained model. The example score is a historical-label proxy, not an individual eligibility determination.
 
 ![Local Profile Lab](screenshots/profile_lab.png)
+
+### 9. Repayment History Forecasting
+
+The applicant-only study established weak discrimination. To investigate whether prior behavior provides more information, a second prediction task uses six consecutive earlier monthly credit statuses to forecast whether a 30+ day delinquency is recorded during the following six months.
+
+The original profile-group partitions are reused to keep customer groups separate. Training histories cover months −18 through −13, with training outcomes during −12 through −7. Validation and test histories cover −12 through −7, with subsequent outcomes during −6 through −1. Only complete 12-month records with at least one observed credit status in the history period are included. Months with no recorded loan remain valid observations; the target captures recorded delinquency rather than an unobserved latent risk. Age and gender are audit-only. No application attributes enter the forecasting model.
+
+| Partition | Customers | Positive |
+|---|---:|---:|
+| Training | 7,770 | 274 |
+| Validation | 2,914 | 111 |
+| Independent test | 2,901 | 109 |
+
+Engineered features include status counts, prior 30+ and 60+ day delinquency counts, maximum severity and the ordered sequence of six monthly statuses. Three-fold grouped training cross-validation compares a dummy baseline, Logistic Regression, Random Forest and XGBoost. XGBoost achieved the highest CV AP (0.4594), so its calibrated score and validation-selected threshold were frozen before evaluating the later test set.
+
+| Model | CV AP | Test AP | Test ROC-AUC |
+|---|---:|---:|---:|
+| Dummy classifier | 0.0353 | 0.0376 | 0.5000 |
+| Previous 30+ day count rule | — | 0.3384 | 0.7454 |
+| Logistic regression | 0.4498 | 0.4714 | 0.9194 |
+| Random forest | 0.4577 | 0.4390 | 0.9240 |
+| XGBoost | 0.4594 | 0.4547 | 0.9242 |
+
+| Independent XGBoost metric | Result |
+|---|---:|
+| ROC-AUC | 0.9242 |
+| Average precision | 0.4547 |
+| Precision | 58.33% |
+| Recall | 44.95% |
+| F1 score | 0.5078 |
+| Balanced accuracy | 71.85% |
+| Accuracy | 96.73% |
+| Calibrated Brier score | 0.02523 |
+| Raw Brier score | 0.02523 |
+| Training-prevalence constant Brier score | 0.03617 |
+| Validation-selected threshold | 28.27% |
+
+The model achieves approximately 12.1 times the dummy baseline average precision and 34.4% higher average precision than the prior-delinquency-count rule on the same holdout. It detected 49 of 109 positive cases, produced 35 false positives and missed 60 positive cases. Accuracy alone is misleading because only 3.76% of test customers have a positive outcome. Calibration changed Brier score only slightly; the model's calibrated Brier score is lower than the training-prevalence constant baseline.
+
+Training search durations and a 30-call synthetic inference benchmark are recorded in `artifacts/forecast_evaluation.json`. Timing is hardware-dependent. Permutation importance and subgroup metrics are also recorded, with small groups flagged. Logistic Regression has higher test AP, but the champion remains the model selected before observing test outcomes.
+
+The forecast study provides a separate six-month synthetic history simulator and evaluation charts. This retrospective complete-history cohort cannot establish that the method is appropriate for new applicants, future unseen calendar periods, or real lending decisions.
+
+![Repayment History Forecasting](screenshots/forecast.png)
 
 # Conclusion
 
@@ -198,7 +243,7 @@ Performed and compared five machine learning classification algorithms with leak
 
 XGBoost achieved the highest grouped cross-validation average precision (0.1398), but the independent test ROC-AUC of 0.5004 is approximately random discrimination. The test average precision of 0.1307 is also close to the test positive-class prevalence of 0.1294. Calibration reduced the Brier score, but it did not establish reliable ranking ability; the calibrated Brier score is close to that of a constant-prevalence predictor.
 
-The upgraded project demonstrates reproducible data preparation, realistic model validation, calibration, explainability and transparent reporting of limitations rather than claiming that the dataset supports a successful credit approval model. No future outcome window or actual approval labels are available.
+The upgraded project demonstrates reproducible data preparation, realistic model validation, calibration, explainability and transparent reporting of limitations rather than claiming that the dataset supports a successful credit approval model. Actual approval labels and application dates are unavailable. The second study provides evidence of forecasting within the recorded repayment history, with ROC-AUC 0.9242 and AP 0.4547 on the separate later-period holdout. The two tasks use different targets and should not be compared as a direct model-performance improvement.
 
 ## Run the Project Locally
 
@@ -228,9 +273,9 @@ python -m unittest discover -s tests -v
 python app.py
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The provided artifacts can be used directly with the pinned package versions without retraining. XGBoost trees are stored in its portable UBJSON format inside the Joblib bundle to avoid platform-specific memory snapshots. To regenerate the artifacts, run `python -m creditrisk.train`. Only load the trusted artifact included in this repository.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The provided artifacts can be used directly with the pinned package versions without retraining. XGBoost trees are stored in its portable UBJSON format inside the Joblib bundle to avoid platform-specific memory snapshots. To regenerate the artifacts, run `python -m creditrisk.train` and `python -m creditrisk.forecast`. Only load the trusted artifact included in this repository.
 
-To run the notebook interactively, install JupyterLab (`python -m pip install jupyterlab`) and open `CreditRiskResearch.ipynb` from the repository root.
+To run the notebook interactively, install JupyterLab (`python -m pip install jupyterlab`) and open `CreditRiskResearch.ipynb` or `CreditRiskForecasting.ipynb` from the repository root.
 
 ## Files for GitHub
 
@@ -238,16 +283,21 @@ To run the notebook interactively, install JupyterLab (`python -m pip install ju
 |---|---|
 | CreditCardApprovalPredictor.ipynb | Original notebook (preserved) |
 | CreditRiskResearch.ipynb | Upgraded step-by-step research notebook with executed code-cell outputs |
+| CreditRiskForecasting.ipynb | Executed repayment-history forecasting notebook |
 | application_record.csv | Original application dataset |
 | credit_record.csv | Original monthly credit history dataset |
 | creditrisk/data.py | Data preparation, target construction and grouping |
 | creditrisk/train.py | Grouped model training, calibration and evaluation |
+| creditrisk/forecast.py | Six-month chronological forecasting, calibration and evaluation |
 | creditrisk/model_io.py | Portable serialization of the trained XGBoost model |
 | app.py | Local-only inference and report HTTP server |
 | static/ | Custom dashboard interface |
 | artifacts/evaluation.json | Actual generated evaluation and input schema |
-| artifacts/model.joblib | Trained model, calibration and threshold |
+| artifacts/model.joblib | Applicant-only trained model, calibration and threshold |
+| artifacts/forecast_model.joblib | Trained repayment-history model |
+| artifacts/forecast_evaluation.json | Forecast evaluation results and timing |
 | tests/test_creditrisk.py | Data, split, report and prediction unit tests |
+| tests/test_forecast.py | Chronological separation, feature and inference tests |
 | screenshots/ | Actual local browser screenshots |
 | requirements.txt | Pinned runtime dependencies |
 | README.md | Project documentation |
@@ -255,10 +305,10 @@ To run the notebook interactively, install JupyterLab (`python -m pip install ju
 ## Verification
 
 - Original data counts and eligibility rules verified against both CSV files.
-- All seven upgraded notebook code cells executed sequentially and outputs saved.
-- Five automated tests passed, including group overlap checks and prediction validation.
+- Seven original research and six forecasting notebook code cells executed sequentially and outputs saved.
+- Ten automated tests passed, including group overlap, chronology, independent report reproduction and prediction validation.
 - Local HTTP endpoints verified with valid and invalid synthetic profiles.
-- All five dashboard views tested in Chromium, including input submission, reset and mobile viewport; no JavaScript errors detected.
+- All six dashboard views tested in Chromium, including both synthetic simulations, invalid input rejection, reset and mobile viewport; no JavaScript errors detected.
 - Screenshots captured from the running local application, not generated design previews.
 
 No live deployment has been made.
